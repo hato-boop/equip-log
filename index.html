@@ -147,6 +147,105 @@ a.btnlink{display:block;text-align:center;text-decoration:none}
   -webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:26px}
 .pick .rm{margin-left:auto;flex:0 0 auto}
 .version{text-align:center;color:var(--muted);font-size:11px;letter-spacing:.2em;margin-top:18px}
+
+.themebar{display:flex;gap:6px;margin-top:9px}
+.themebar button{flex:1;background:none;border:1px solid var(--gold-dim);color:var(--muted);
+  border-radius:999px;padding:5px 0;font-size:11px;letter-spacing:.22em;font-family:inherit;
+  cursor:pointer;min-height:30px}
+.themebar button.on{color:var(--gold);border-color:var(--gold)}
+.slot .snum{display:none}
+.slot .swt{display:none}
+/* ===== RAMS ===== */
+body[data-theme="rams"]{--bg:#F2F0EB;--panel:#F7F5F0;--panel2:#ECE9E1;--ink:#1A1A1A;
+  --muted:#6E6A61;--gold:#E4572E;--gold-dim:#C9C4B8;
+  --rankS:#E4572E;--rankA:#8A8578;--rankB:#A39D8F;--rankC:#B8B2A4;
+  font-family:"Helvetica Neue",Helvetica,"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif}
+body[data-theme="rams"] header{background:#F2F0EB;border-bottom:1px solid #1A1A1A}
+body[data-theme="rams"] header h1{color:var(--ink);font-weight:500;letter-spacing:.28em}
+body[data-theme="rams"] .wtbar{height:3px;background:#DDD8CC;border:none;border-radius:0}
+body[data-theme="rams"] .est{border-color:#C9C4B8;color:var(--muted)}
+body[data-theme="rams"] .card{background:transparent;border:none;border-top:1px solid #D8D3C6;
+  border-radius:0;padding:16px 2px}
+body[data-theme="rams"] .card h2{color:var(--muted);font-weight:500;letter-spacing:.3em;font-size:12px}
+body[data-theme="rams"] .btn{background:none;border:1px solid #1A1A1A;color:var(--ink);border-radius:0}
+body[data-theme="rams"] .btn.ghost{border-color:#C9C4B8;color:var(--muted)}
+body[data-theme="rams"] .hero,body[data-theme="rams"] .heroglow,body[data-theme="rams"] .heroshadow{display:none}
+body[data-theme="rams"] .equipwrap{height:auto;display:flex;flex-direction:column}
+body[data-theme="rams"] .slot{position:static;width:auto;min-height:0;display:flex;align-items:center;
+  gap:12px;text-align:left;background:none;border:none;border-bottom:1px solid #D8D3C6;
+  border-radius:0;padding:14px 2px;box-shadow:none}
+body[data-theme="rams"] .slot img,body[data-theme="rams"] .slot .emblem{display:none}
+body[data-theme="rams"] .slot .lab{flex:0 0 92px;color:var(--muted);font-size:11px}
+body[data-theme="rams"] .slot .snum{display:inline;color:#B0AA9C;margin-right:8px}
+body[data-theme="rams"] .slot .nm{flex:1;font-size:15px;margin:0;-webkit-line-clamp:1}
+body[data-theme="rams"] .slot .empty{flex:1;margin:0}
+body[data-theme="rams"] .slot .cnt{color:var(--gold);font-size:12px;margin:0}
+body[data-theme="rams"] .slot .swt{display:block;color:var(--muted);font-size:13px;flex:0 0 auto}
+body[data-theme="rams"] .contents-grid{grid-template-columns:1fr;gap:0}
+body[data-theme="rams"] .ctile{display:flex;align-items:center;gap:10px;text-align:left;background:none;
+  border:none;border-bottom:1px solid #D8D3C6;border-radius:0;padding:11px 2px}
+body[data-theme="rams"] .ctile img,body[data-theme="rams"] .ctile .emblem{display:none}
+body[data-theme="rams"] .ctile .nm{font-size:14px;margin:0;min-height:0;-webkit-line-clamp:1}
+body[data-theme="rams"] .tile{background:transparent;border:1px solid #D8D3C6;border-radius:0;box-shadow:none}
+body[data-theme="rams"] .tile img{filter:grayscale(35%)}
+body[data-theme="rams"] .emblem{background:none;border-color:#C9C4B8;color:var(--muted)}
+body[data-theme="rams"] .chip{border-radius:0;background:none;border-color:#C9C4B8}
+body[data-theme="rams"] .chip.on{background:#1A1A1A;border-color:#1A1A1A;color:#F2F0EB}
+body[data-theme="rams"] .controls input,body[data-theme="rams"] .controls select{
+  background:#FBFAF7;border:1px solid #C9C4B8;border-radius:0}
+body[data-theme="rams"] nav.tabs{background:#F2F0EB;border-top:1px solid #D8D3C6}
+body[data-theme="rams"] nav.tabs button.on{color:var(--ink);background:none;
+  box-shadow:inset 0 -2px 0 var(--gold)}
+body[data-theme="rams"] #sheet{background:#F7F5F0;border-top:1px solid #1A1A1A;border-radius:0}
+body[data-theme="rams"] .pick{background:none;border:1px solid #D8D3C6;border-radius:0}
+body[data-theme="rams"] .bar-track{background:#DDD8CC;border:none;border-radius:0;height:4px}
+body[data-theme="rams"] #toast{background:#1A1A1A;color:#F2F0EB;border:none;border-radius:0}
+body[data-theme="rams"] .themebar button{border-radius:0}
+body[data-theme="rams"] .themebar button.on{color:var(--ink);border-color:#1A1A1A;
+  box-shadow:inset 0 -2px 0 var(--gold)}
+/* ===== SCAN ===== */
+body[data-theme="scan"]{--bg:#04141A;--panel:rgba(8,38,48,.88);--panel2:rgba(10,48,60,.92);
+  --ink:#CFF6F2;--muted:#5E97A3;--gold:#37E0D8;--gold-dim:#1E7A86;
+  --rankS:#FFC857;--rankA:#37E0D8;--rankB:#2E9DB8;--rankC:#3FA37C;
+  font-family:ui-monospace,"SF Mono",Menlo,Consolas,"Hiragino Kaku Gothic ProN",sans-serif}
+body[data-theme="scan"] header{background:linear-gradient(180deg,#06222C,#04141A);
+  border-bottom:1px solid var(--gold-dim)}
+body[data-theme="scan"] header h1{letter-spacing:.3em;text-shadow:0 0 12px rgba(55,224,216,.55)}
+body[data-theme="scan"] .wtbar{background:#06222C;border-color:var(--gold-dim);border-radius:0;height:5px}
+body[data-theme="scan"] .card{border:1px solid var(--gold-dim);border-radius:2px;
+  box-shadow:inset 0 0 24px rgba(55,224,216,.06)}
+body[data-theme="scan"] .equipwrap{background:
+  linear-gradient(rgba(55,224,216,.07) 1px,transparent 1px),
+  linear-gradient(90deg,rgba(55,224,216,.07) 1px,transparent 1px);
+  background-size:28px 28px}
+body[data-theme="scan"] .heroglow{background:none;border:1px solid rgba(55,224,216,.35);
+  box-shadow:0 0 40px rgba(55,224,216,.12) inset}
+body[data-theme="scan"] .heroshadow{background:radial-gradient(ellipse,rgba(55,224,216,.28),transparent 70%)}
+body[data-theme="scan"] .slot{background:rgba(6,32,42,.9);border:1px solid var(--gold-dim);
+  border-radius:2px;box-shadow:0 0 14px rgba(55,224,216,.10)}
+body[data-theme="scan"] .slot .snum{display:inline;color:var(--muted);margin-right:6px}
+body[data-theme="scan"] .slot .swt{display:block;color:var(--muted);font-size:10px;margin-top:2px}
+body[data-theme="scan"] .slot img{filter:drop-shadow(0 0 6px rgba(55,224,216,.45))}
+body[data-theme="scan"] .btn{background:rgba(55,224,216,.08);border:1px solid var(--gold);
+  border-radius:2px;letter-spacing:.18em}
+body[data-theme="scan"] .btn.ghost{border-color:var(--gold-dim);color:var(--muted)}
+body[data-theme="scan"] .tile{border:1px solid var(--gold-dim);border-radius:2px;box-shadow:none}
+body[data-theme="scan"] .tile.rS{box-shadow:0 0 10px rgba(255,200,87,.35)}
+body[data-theme="scan"] .emblem{background:radial-gradient(circle at 50% 38%,#0A3442,#06222C);
+  border-color:var(--gold-dim)}
+body[data-theme="scan"] .chip{border-radius:2px;background:rgba(8,38,48,.8)}
+body[data-theme="scan"] .chip.on{color:#04141A}
+body[data-theme="scan"] .controls input,body[data-theme="scan"] .controls select{
+  background:rgba(8,38,48,.9);border:1px solid var(--gold-dim);border-radius:2px}
+body[data-theme="scan"] nav.tabs{background:#031017;border-top:1px solid var(--gold-dim)}
+body[data-theme="scan"] nav.tabs button.on{background:rgba(55,224,216,.10);
+  text-shadow:0 0 10px rgba(55,224,216,.7)}
+body[data-theme="scan"] #sheet{background:#06222C;border-top:1px solid var(--gold);border-radius:0}
+body[data-theme="scan"] .pick{border:1px solid var(--gold-dim);border-radius:2px}
+body[data-theme="scan"] .ctile{border:1px solid var(--gold-dim);border-radius:2px}
+body[data-theme="scan"] .bar-track{background:#06222C;border-color:var(--gold-dim);border-radius:0}
+body[data-theme="scan"] #toast{background:#06222C;border-radius:2px}
+body[data-theme="scan"] .themebar button{border-radius:2px}
 </style>
 </head>
 <body>
@@ -157,6 +256,11 @@ a.btnlink{display:block;text-align:center;text-decoration:none}
     <span>WT <b id="hWt">0.0</b> / 15.0 kg<span class="est">推定</span></span>
   </div>
   <div class="wtbar"><i id="hWtBar"></i></div>
+  <div class="themebar" id="themebar">
+    <button data-theme-btn="rpg">RPG</button>
+    <button data-theme-btn="rams">RAMS</button>
+    <button data-theme-btn="scan">SCAN</button>
+  </div>
 </header>
 <main id="view"></main>
 <nav class="tabs" id="tabs">
@@ -172,7 +276,7 @@ a.btnlink{display:block;text-align:center;text-decoration:none}
 <input type="file" id="fileIcons" accept="image/png" multiple hidden>
 <script>
 "use strict";
-var VERSION="v3";
+var VERSION="v4";
 var LS_ITEMS="equiplog_items_v1", LS_EQUIP="equiplog_equip_v1",
     LS_PRESETS="equiplog_presets_v1", LS_ICONS="equiplog_icons_v1",
     LS_CONTENTS="equiplog_contents_v1";
@@ -216,6 +320,16 @@ if(!presets){presets=[{name:"ジョギング",equip:{}},{name:"カメラ撮影",
 var icons=loadJSON(LS_ICONS,{});
 var contents=loadJSON(LS_CONTENTS,{});
 var tab="equip", itemCat="すべて", itemQuery="", itemSort="rank";
+var theme=loadJSON("equiplog_theme_v1","rpg");
+if(["rpg","rams","scan"].indexOf(theme)<0)theme="rpg";
+function applyTheme(){
+  document.body.dataset.theme=theme;
+  document.querySelectorAll("[data-theme-btn]").forEach(function(b){
+    b.classList.toggle("on",b.dataset.themeBtn===theme)});
+  var meta=document.querySelector('meta[name="theme-color"]');
+  if(meta)meta.setAttribute("content",
+    theme==="rams"?"#F2F0EB":theme==="scan"?"#04141A":"#0F172A");
+}
 function byId(id){for(var i=0;i<items.length;i++)if(items[i].id===id)return items[i];return null}
 function equippedIds(){return SLOTS.map(function(s){return equip[s]}).filter(Boolean)}
 function isEquipped(id){return equippedIds().indexOf(id)>=0}
@@ -343,9 +457,10 @@ function loadHeroParts(cb){
     img.src=src});
 }
 function drawHero(){
-  var cv=$("#heroCanvas");if(!cv)return;
+  var cv=$("#heroCanvas");if(!cv||theme==="rams")return;
   loadHeroParts(function(){
-    var cv2=$("#heroCanvas");if(!cv2)return;
+    var cv2=$("#heroCanvas");if(!cv2||theme==="rams")return;
+    if(theme==="scan"){drawScan(cv2);return}
     var base=heroParts[0],mA=heroParts[1],mB=heroParts[2];
     var out=new ImageData(new Uint8ClampedArray(base.data),242,640);
     var targets={HEAD:itemColor(equip.HEAD&&byId(equip.HEAD)),
@@ -370,18 +485,47 @@ function drawHero(){
     cv2.getContext("2d").putImageData(out,0,0);
   });
 }
+function drawScan(cv){
+  var ctx=cv.getContext("2d");
+  var base=heroParts[0].data,mA=heroParts[1].data,mB=heroParts[2].data;
+  ctx.clearRect(0,0,242,640);
+  var targets=[itemColor(equip.HEAD&&byId(equip.HEAD)),
+    itemColor(equip.BODY&&byId(equip.BODY)),
+    itemColor(equip.LEGS&&byId(equip.LEGS)),
+    itemColor(equip.FEET&&byId(equip.FEET)),
+    itemColor(equip.BACK&&byId(equip.BACK)),
+    itemColor(equip.ACC&&byId(equip.ACC))];
+  var masks=[[mA,0],[mA,1],[mA,2],[mB,0],[mB,1],[mB,2]];
+  for(var y=0;y<640;y+=3)for(var x=0;x<242;x+=3){
+    var i=(y*242+x)*4;
+    if(base[i+3]<80)continue;
+    var L=(0.299*base[i]+0.587*base[i+1]+0.114*base[i+2])/255;
+    var col=null;
+    for(var k=0;k<6;k++)if(masks[k][0][i+masks[k][1]]>=128){col=targets[k];break}
+    var r=55,g=224,b=216;
+    if(col){r=Math.round(r*0.45+col[0]*0.55);
+      g=Math.round(g*0.45+col[1]*0.55);b=Math.round(b*0.45+col[2]*0.55)}
+    ctx.fillStyle="rgba("+r+","+g+","+b+","+(0.45+L*0.55).toFixed(2)+")";
+    ctx.fillRect(x,y,1.7,1.7);
+  }
+  ctx.strokeStyle="rgba(55,224,216,.5)";ctx.lineWidth=1;
+  ctx.beginPath();ctx.ellipse(121,622,86,13,0,0,Math.PI*2);ctx.stroke();
+  ctx.strokeStyle="rgba(55,224,216,.25)";
+  ctx.beginPath();ctx.ellipse(121,622,58,9,0,0,Math.PI*2);ctx.stroke();
+}
 function renderEquip(){
   if(!items.length){$("#view").innerHTML=emptyStateHTML();bindEmpty();return}
   var html='<div class="card"><h2>装備中 EQUIPMENT</h2><div class="equipwrap">'+silhouetteSVG();
-  SLOTS.forEach(function(s){
+  SLOTS.forEach(function(s,idx){
     var it=equip[s]&&byId(equip[s]);
     html+='<button class="slot '+(it?rankClass(it.rank):"")+'" data-slot="'+s+'">'
-      +'<div class="lab">'+s+'・'+SLOT_LABEL[s]+'</div>'
+      +'<div class="lab"><span class="snum">0'+(idx+1)+'</span>'+s+'・'+SLOT_LABEL[s]+'</div>'
       +(it?iconHTML(it,40)+'<div class="nm">'
           +(itemColor(it)?'<span class="cdot" style="background:rgb('
             +itemColor(it).join(",")+')"></span>':"")
           +esc(it.name)+'</div>'
           +(isContainer(it)?'<div class="cnt">中身 '+contentsOf(it.id).length+'/'+capacityOf(it)+'点</div>':"")
+          +'<div class="swt">'+weightG(it)+'g</div>'
           :'<div class="empty">― 空き ―</div>')
       +'</button>';
   });
@@ -718,6 +862,10 @@ function render(){
 }
 document.querySelectorAll("#tabs button").forEach(function(b){
   b.onclick=function(){tab=b.dataset.tab;render()}});
+document.querySelectorAll("[data-theme-btn]").forEach(function(b){
+  b.onclick=function(){theme=b.dataset.themeBtn;
+    saveJSON("equiplog_theme_v1",theme);applyTheme();drawHero()}});
+applyTheme();
 render();
 if("serviceWorker" in navigator){
   navigator.serviceWorker.register("./sw.js").catch(function(){});
