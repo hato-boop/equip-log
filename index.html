@@ -276,7 +276,7 @@ body[data-theme="scan"] .themebar button{border-radius:2px}
 <input type="file" id="fileIcons" accept="image/png" multiple hidden>
 <script>
 "use strict";
-var VERSION="v4";
+var VERSION="v5";
 var LS_ITEMS="equiplog_items_v1", LS_EQUIP="equiplog_equip_v1",
     LS_PRESETS="equiplog_presets_v1", LS_ICONS="equiplog_icons_v1",
     LS_CONTENTS="equiplog_contents_v1";
@@ -389,7 +389,9 @@ function renderHeader(){
   $("#hCount").textContent=items.length;
   var kg=equipWeightKg(equip);
   $("#hWt").textContent=kg.toFixed(1);
+  $("#hWt").style.color=kg>15?"#E4572E":"";
   $("#hWtBar").style.width=Math.min(100,kg/15*100)+"%";
+  $("#hWtBar").style.background=kg>15?"#E4572E":"";
 }
 function emptyStateHTML(){
   return '<div class="card empty-state"><div class="big">⚔</div>'
@@ -441,9 +443,10 @@ function hlsToRgb(h,l,s){
     if(t<1/6)return p+(q-p)*6*t;if(t<1/2)return q;
     if(t<2/3)return p+(q-p)*(2/3-t)*6;return p}
   return [f(h+1/3)*255,f(h)*255,f(h-1/3)*255]}
-var heroParts=null,heroLoading=false;
+var heroParts=null,heroLoading=false,heroWaiters=[];
 function loadHeroParts(cb){
   if(heroParts){cb();return}
+  heroWaiters.push(cb);
   if(heroLoading)return;heroLoading=true;
   var srcs=[HERO_IMG,MASK_A,MASK_B],imgs=[],left=3;
   srcs.forEach(function(src,i){
@@ -453,7 +456,7 @@ function loadHeroParts(cb){
         var c=document.createElement("canvas");c.width=242;c.height=640;
         var x=c.getContext("2d");x.drawImage(im,0,0);
         return x.getImageData(0,0,242,640)});
-      cb()}};
+      var ws=heroWaiters;heroWaiters=[];ws.forEach(function(f){f()})}};
     img.src=src});
 }
 function drawHero(){
@@ -554,21 +557,26 @@ function contentsCardHTML(box){
 }
 function bindContentsCard(box){
   document.querySelectorAll("[data-cid]").forEach(function(b){
-    b.onclick=function(){openDetail(b.dataset.cid)}});
+    b.onclick=function(){openDetail(b.dataset.cid,box?box.id:null)}});
   var p=$("#btnPutIn");
-  if(p&&box)p.onclick=function(){openPutPicker(box.id)};
+  if(p&&box)p.onclick=function(){
+    openPutPicker(box.id,!!document.querySelector("#sheet .detail-top"))};
 }
-function openPutPicker(containerId){
+function openPutPicker(containerId,fromDetail){
   var box=byId(containerId);if(!box)return;
   var html='<button class="closeX" id="sheetClose">×</button>'
+    +(fromDetail?'<button class="mini ghost" id="putBack" style="margin-bottom:10px">← 戻る</button>':"")
     +'<h3>'+esc(box.name)+' に入れる</h3>'
-    +'<p class="sub">中身 '+contentsOf(containerId).length+'/'+capacityOf(box)
-    +'点。装備中のものは外して入れます。</p>'
+    +'<p class="sub" id="putCount"></p>'
     +'<div class="controls" style="margin-top:10px">'
     +'<input id="putQ" type="search" placeholder="検索"></div>'
     +'<div id="putList"></div>';
   openSheet(html);
+  var pb=$("#putBack");if(pb)pb.onclick=function(){openDetail(containerId)};
   function draw(){
+    var full=contentsOf(containerId).length>=capacityOf(box);
+    $("#putCount").textContent="中身 "+contentsOf(containerId).length+"/"+capacityOf(box)
+      +"点。装備中のものは外して入れます。"+(full?"もういっぱいです。":"続けて入れられます。");
     var q=$("#putQ").value;
     var list=items.filter(function(it){
       if(it.id===containerId)return false;
@@ -592,7 +600,8 @@ function openPutPicker(containerId){
       b.onclick=function(){
         var err=putInto(containerId,b.dataset.put);
         if(err){toast(err);return}
-        toast("入れました");closeSheet();render()}});
+        toast("入れました（"+contentsOf(containerId).length+"/"+capacityOf(box)+"点）");
+        render(true);draw()}});
   }
   $("#putQ").oninput=draw;draw();
 }
@@ -610,15 +619,19 @@ function openSlotPicker(slot){
       +'<div>'+esc(it.name)+(it.id===cur?' <span style="color:var(--gold)">装備中</span>':"")
       +'<div class="meta">'+(it.rank?it.rank+"ランク・":"")+'★'+it.favorite
       +'・約'+weightG(it)+'g<span class="est">推定</span>'
+      +(itemColor(it)?'・<span class="cdot" style="background:rgb('
+        +itemColor(it).join(",")+')"></span>'+esc((it.color||"").split("、")[0]):"")
       +(isContainer(it)?'・中身 '+contentsOf(it.id).length+'/'+capacityOf(it)+'点':"")
+      +(containerOf(it.id)?'・「'+esc(containerOf(it.id).name)+'」の中':"")
       +'</div></div></button>';
   });
   if(!list.length)html+='<p class="sub">このスロットに合うアイテムがありません。</p>';
   openSheet(html);
   document.querySelectorAll("[data-pick]").forEach(function(b){
     b.onclick=function(){
-      if(b.dataset.pick)equip[slot]=b.dataset.pick;else delete equip[slot];
-      saveJSON(LS_EQUIP,equip);closeSheet();render();
+      if(b.dataset.pick){takeOut(b.dataset.pick);equip[slot]=b.dataset.pick}
+      else delete equip[slot];
+      saveJSON(LS_EQUIP,equip);closeSheet();render(true);
       toast(b.dataset.pick?"装備しました":"外しました");
     }});
 }
@@ -634,7 +647,8 @@ function renderItems(){
     +'<option value="name"'+(itemSort==="name"?" selected":"")+'>名前順</option></select></div>'
     +'<div class="chips">'+categories().map(function(c){
       return '<button class="chip'+(c===itemCat?" on":"")+'" data-cat="'+esc(c)+'">'+esc(c)+'</button>'}).join("")
-    +'</div><div class="grid" id="grid"></div>'
+    +'</div><p class="sub" id="gridCount" style="margin:0 0 8px"></p>'
+    +'<div class="grid" id="grid"></div>'
     +'<button class="btn ghost" id="btnImport2">データを再取り込み</button>'
     +'<button class="btn ghost" id="btnExport">データを書き出す</button>'
     +'<button class="btn ghost" id="btnImportIcons2">アイコンPNGを取り込む</button>'
@@ -649,15 +663,19 @@ function renderItems(){
   $("#btnImportIcons2").onclick=function(){$("#fileIcons").click()};
   $("#btnExport").onclick=exportData;
 }
+function normText(t){return String(t||"").toLowerCase()
+  .replace(/[ァ-ヶ]/g,function(c){return String.fromCharCode(c.charCodeAt(0)-0x60)})}
 function renderGrid(){
+  var q=normText(itemQuery);
   var list=items.filter(function(it){
     if(itemCat!=="すべて"&&it.category!==itemCat)return false;
-    if(itemQuery&&(it.name+" "+(it.role||"")+" "+(it.color||"")).indexOf(itemQuery)<0)return false;
+    if(q&&normText(it.name+" "+(it.role||"")+" "+(it.color||"")+" "+(it.category||"")).indexOf(q)<0)return false;
     return true});
   list.sort(function(a,b){
     if(itemSort==="fav")return b.favorite-a.favorite||rankOrder(a)-rankOrder(b);
     if(itemSort==="name")return a.name.localeCompare(b.name,"ja");
     return rankOrder(a)-rankOrder(b)||b.favorite-a.favorite});
+  $("#gridCount").textContent=list.length+"点";
   $("#grid").innerHTML=list.map(function(it){
     return '<button class="tile '+rankClass(it.rank)+'" data-id="'+esc(it.id)+'">'
       +(it.rank?'<span class="rk">'+esc(it.rank)+'</span>':"")
@@ -675,25 +693,50 @@ function renderPreset(){
     +'<p class="sub">今の装備をセットとして保存したり、保存したセットに切り替えたりできます。</p></div>';
   presets.forEach(function(p,i){
     var n=SLOTS.filter(function(s){return p.equip[s]&&byId(p.equip[s])}).length;
+    var names=SLOTS.map(function(s){var it=p.equip[s]&&byId(p.equip[s]);
+      return it?it.name:null}).filter(Boolean).join("、");
     html+='<div class="card preset"><div class="info"><b>'+esc(p.name)+'</b>'
-      +'<div class="sub">'+n+'点・WT '+equipWeightKg(p.equip).toFixed(1)+' kg<span class="est">推定</span></div></div>'
+      +'<div class="sub">'+n+'点・WT '+equipWeightKg(p.equip).toFixed(1)+' kg<span class="est">推定</span>'
+      +(names?'<br>'+esc(names):"")+'</div></div>'
       +'<button class="mini" data-apply="'+i+'">切り替え</button>'
-      +'<button class="mini ghost" data-save="'+i+'">今の装備を保存</button></div>';
+      +'<button class="mini ghost" data-save="'+i+'">今の装備を保存</button>'
+      +'<button class="mini ghost" data-del="'+i+'">削除</button></div>';
   });
   html+='<button class="btn" id="btnNewPreset">＋ 新しいセット</button>'
     +'<div class="version">EQUIP LOG '+VERSION+'</div>';
   $("#view").innerHTML=html;
   document.querySelectorAll("[data-apply]").forEach(function(b){
-    b.onclick=function(){equip=JSON.parse(JSON.stringify(presets[+b.dataset.apply].equip));
-      saveJSON(LS_EQUIP,equip);render();toast("「"+presets[+b.dataset.apply].name+"」に切り替えました")}});
+    b.onclick=function(){
+      var p=presets[+b.dataset.apply];
+      if(p.contents){contents=JSON.parse(JSON.stringify(p.contents));
+        saveJSON(LS_CONTENTS,contents)}
+      equip=JSON.parse(JSON.stringify(p.equip));
+      SLOTS.forEach(function(s){if(equip[s])takeOut(equip[s])});
+      saveJSON(LS_EQUIP,equip);render(true);
+      toast("「"+p.name+"」に切り替えました")}});
   document.querySelectorAll("[data-save]").forEach(function(b){
-    b.onclick=function(){presets[+b.dataset.save].equip=JSON.parse(JSON.stringify(equip));
-      saveJSON(LS_PRESETS,presets);render();toast("保存しました")}});
+    b.onclick=function(){
+      presets[+b.dataset.save].equip=JSON.parse(JSON.stringify(equip));
+      presets[+b.dataset.save].contents=JSON.parse(JSON.stringify(contents));
+      saveJSON(LS_PRESETS,presets);render(true);toast("保存しました")}});
+  document.querySelectorAll("[data-del]").forEach(function(b){
+    b.onclick=function(){
+      var p=presets[+b.dataset.del];
+      if(!confirm("「"+p.name+"」を削除しますか？"))return;
+      presets.splice(+b.dataset.del,1);
+      saveJSON(LS_PRESETS,presets);render(true);toast("削除しました")}});
   $("#btnNewPreset").onclick=function(){
-    var name=prompt("セット名を入力してください");
-    if(!name)return;
-    presets.push({name:name,equip:JSON.parse(JSON.stringify(equip))});
-    saveJSON(LS_PRESETS,presets);render();toast("セットを作りました")};
+    openSheet('<button class="closeX" id="sheetClose">×</button>'
+      +'<h3>新しいセット</h3><p class="sub">今の装備と鞄の中身を保存します。</p>'
+      +'<div class="controls" style="margin-top:12px">'
+      +'<input id="presetName" type="text" placeholder="セット名"></div>'
+      +'<button class="btn" id="presetCreate">作る</button>');
+    $("#presetCreate").onclick=function(){
+      var name=$("#presetName").value.trim();if(!name){toast("名前を入れてください");return}
+      presets.push({name:name,equip:JSON.parse(JSON.stringify(equip)),
+        contents:JSON.parse(JSON.stringify(contents))});
+      saveJSON(LS_PRESETS,presets);closeSheet();render(true);toast("セットを作りました")};
+    $("#presetName").focus()};
 }
 function barRows(rows){
   var max=Math.max.apply(null,rows.map(function(r){return r[1]}).concat([1]));
@@ -722,7 +765,10 @@ function renderArchive(){
   var html='<div class="card"><h2>図鑑 ARCHIVE</h2>'
     +'<p class="sub">全'+items.length+'点・稼働率（週1回以上使うもの）'
     +Math.round(active/items.length*100)+'%（'+active+'点）<br>'
-    +'購入価格合計 ¥'+totalPrice.toLocaleString()+'</p></div>'
+    +'購入価格合計 ¥'+totalPrice.toLocaleString()+'<br>'
+    +'いま装備中 '+equippedIds().length+'点・鞄の中 '
+    +Object.keys(contents).reduce(function(n,cid){
+      return n+contentsOf(cid).length},0)+'点</p></div>'
     +'<div class="card"><h2>カテゴリ別</h2>'+barRows(catRows)+'</div>'
     +'<div class="card"><h2>ランク別</h2>'+barRows(rankRows)+'</div>'
     +'<div class="card"><h2>使用頻度</h2>'+barRows(freqRows)+'</div>'
@@ -735,18 +781,23 @@ function statBar(label,val,max,text){
     +Math.round(Math.min(val,max)/max*100)+'%"></div></div>'
     +'<div class="val">'+esc(text)+'</div></div>';
 }
-function openDetail(id){
+function openDetail(id,fromId){
   var it=byId(id);if(!it)return;
   var slot=slotOf(it), eq=isEquipped(id);
   var versVal={"高":3,"中":2,"低":1}[it.versatility]||0;
   var freqVal={"毎日":6,"3日に1回":5,"週1回":4,"月1回":3,"年に数回":2,"保管品":1}[it.frequency]||0;
   var html='<button class="closeX" id="sheetClose">×</button>'
+    +(fromId&&byId(fromId)?'<button class="mini ghost" id="detailBack" style="margin-bottom:12px">← '
+      +esc(byId(fromId).name)+' に戻る</button>':"")
     +'<div class="detail-top">'+iconHTML(it,104)+'<div>'
     +'<h3>'+esc(it.name)+'</h3>'
     +'<div style="margin-top:6px">'
     +(it.rank?'<span class="rankbadge '+rankClass(it.rank)+'-t">'+esc(it.rank)+'ランク</span> ':"")
     +'<span class="sub">'+esc(it.category)+(it.role?"・"+esc(it.role.replace(/^[^_]+_/,"")):"")+'</span></div>'
-    +'<div class="sub" style="margin-top:5px">重量 約'+weightG(it)+'g<span class="est">推定</span>'
+    +'<div class="sub" style="margin-top:5px">重量 約'+weightG(it)+'g'
+    +((isContainer(it)&&contentsOf(id).length)
+      ?'（中身込み 約'+(weightG(it)+contentsWeightG(id))+'g）':"")
+    +'<span class="est">推定</span>'
     +(it.color?'・'+esc(it.color):"")
     +(it.price!=null?'・¥'+Number(it.price).toLocaleString():"")+'</div>'
     +'</div></div>'
@@ -765,14 +816,15 @@ function openDetail(id){
     +(it.notionUrl?'<a class="btn ghost btnlink" href="'+esc(it.notionUrl)
       +'" target="_blank" rel="noopener">Notionで開く</a>':"");
   openSheet(html);
+  var db=$("#detailBack");if(db)db.onclick=function(){openDetail(fromId)};
   bindContentsCard(isContainer(it)?it:null);
   var to=$("#btnTakeOut");
-  if(to)to.onclick=function(){takeOut(id);closeSheet();render();toast("出しました")};
+  if(to)to.onclick=function(){takeOut(id);closeSheet();render(true);toast("出しました")};
   var b=$("#btnEquip");
   if(b)b.onclick=function(){
     if(eq){SLOTS.forEach(function(s){if(equip[s]===id)delete equip[s]})}
     else{takeOut(id);equip[slot]=id}
-    saveJSON(LS_EQUIP,equip);closeSheet();render();
+    saveJSON(LS_EQUIP,equip);closeSheet();render(true);
     toast(eq?"外しました":"装備しました")};
 }
 function openSheet(html){
@@ -804,37 +856,54 @@ function importDataFile(file){
       if(!Array.isArray(list))throw new Error("format");
       items=normalizeItems(list);
       saveJSON(LS_ITEMS,items);
-      if(data&&data.contents&&typeof data.contents==="object"){
-        contents=data.contents;saveJSON(LS_CONTENTS,contents)}
+      if(data&&data.contents&&typeof data.contents==="object")contents=data.contents;
+      if(data&&data.equip&&typeof data.equip==="object")equip=data.equip;
+      if(data&&Array.isArray(data.presets))presets=data.presets;
       SLOTS.forEach(function(s){if(equip[s]&&!byId(equip[s]))delete equip[s]});
-      saveJSON(LS_EQUIP,equip);
+      var placed={};
       Object.keys(contents).forEach(function(cid){
-        if(!byId(cid)){delete contents[cid];return}
-        contents[cid]=contents[cid].filter(function(x){return byId(x)})});
-      saveJSON(LS_CONTENTS,contents);
+        var box=byId(cid);
+        if(!box||!isContainer(box)||!Array.isArray(contents[cid])){
+          delete contents[cid];return}
+        contents[cid]=contents[cid].filter(function(x){
+          if(!byId(x)||x===cid||placed[x])return false;
+          placed[x]=1;return true}).slice(0,capacityOf(box))});
+      Object.keys(contents).forEach(function(cid){
+        contents[cid]=contents[cid].filter(function(x){return !isInside(cid,x)})});
+      SLOTS.forEach(function(s){if(equip[s])takeOut(equip[s])});
+      saveJSON(LS_EQUIP,equip);saveJSON(LS_CONTENTS,contents);
+      saveJSON(LS_PRESETS,presets);
       render();toast(items.length+"点を取り込みました");
     }catch(e){toast("読み込めませんでした。JSONファイルを確認してください")}
   };
   reader.readAsText(file);
 }
 function exportData(){
-  var blob=new Blob([JSON.stringify({app:"equip-log",version:2,items:items,contents:contents},null,1)],
+  var blob=new Blob([JSON.stringify({app:"equip-log",version:3,items:items,
+    contents:contents,equip:equip,presets:presets},null,1)],
     {type:"application/json"});
   var a=document.createElement("a");
   a.href=URL.createObjectURL(blob);a.download="equip-log-data.json";a.click();
   setTimeout(function(){URL.revokeObjectURL(a.href)},2000);
 }
 function importIconFiles(files){
-  var pending=files.length,done=0;
+  var pending=files.length,done=0,matched=0;
   if(!pending)return;
   Array.prototype.forEach.call(files,function(f){
     var id=f.name.replace(/\.png$/i,"");
-    var reader=new FileReader();
-    reader.onload=function(){
-      icons[id]=reader.result;done++;
-      if(done===pending){saveJSON(LS_ICONS,icons);render();
-        toast(pending+"件のアイコンを取り込みました")}};
-    reader.readAsDataURL(f);
+    var url=URL.createObjectURL(f),img=new Image();
+    img.onload=function(){
+      var c=document.createElement("canvas");c.width=192;c.height=192;
+      c.getContext("2d").drawImage(img,0,0,192,192);
+      icons[id]=c.toDataURL("image/png");
+      if(byId(id))matched++;
+      URL.revokeObjectURL(url);done++;
+      if(done===pending){saveJSON(LS_ICONS,icons);render(true);
+        toast(pending+"件中"+matched+"件がアイテムと一致しました")}};
+    img.onerror=function(){URL.revokeObjectURL(url);done++;
+      if(done===pending){saveJSON(LS_ICONS,icons);render(true);
+        toast(pending+"件中"+matched+"件がアイテムと一致しました")}};
+    img.src=url;
   });
 }
 $("#fileData").onchange=function(){if(this.files[0])importDataFile(this.files[0]);this.value=""};
@@ -850,7 +919,8 @@ document.addEventListener("drop",function(e){
   if(jsons.length)importDataFile(jsons[0]);
   if(pngs.length)importIconFiles(pngs);
 });
-function render(){
+function render(keepScroll){
+  var sy=window.scrollY||0;
   renderHeader();
   document.querySelectorAll("#tabs button").forEach(function(b){
     b.classList.toggle("on",b.dataset.tab===tab)});
@@ -858,7 +928,7 @@ function render(){
   else if(tab==="items")renderItems();
   else if(tab==="preset")renderPreset();
   else renderArchive();
-  window.scrollTo(0,0);
+  window.scrollTo(0,keepScroll?sy:0);
 }
 document.querySelectorAll("#tabs button").forEach(function(b){
   b.onclick=function(){tab=b.dataset.tab;render()}});
@@ -868,7 +938,16 @@ document.querySelectorAll("[data-theme-btn]").forEach(function(b){
 applyTheme();
 render();
 if("serviceWorker" in navigator){
-  navigator.serviceWorker.register("./sw.js").catch(function(){});
+  navigator.serviceWorker.register("./sw.js").then(function(reg){
+    reg.update().catch(function(){})}).catch(function(){});
+  var swReloaded=false;
+  navigator.serviceWorker.addEventListener("controllerchange",function(){
+    if(swReloaded||!navigator.serviceWorker.controller)return;
+    try{
+      if(sessionStorage.getItem("equiplog_sw_reloaded"))return;
+      sessionStorage.setItem("equiplog_sw_reloaded","1");
+    }catch(e){}
+    swReloaded=true;location.reload()});
 }
 </script>
 </body>
