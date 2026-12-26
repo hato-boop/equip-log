@@ -1,0 +1,1 @@
+{"background_color":"#0F172A","description":"所有物をRPGの装備画面風に眺めるアプリ。データは端末内に保存されます。","display":"standalone","icons":[{"purpose":"any","sizes":"any","src":"./icon.svg","type":"image/svg+xml"}],"lang":"ja","name":"装備ログ EQUIP LOG","scope":"./","short_name":"装備ログ","start_url":"./","theme_color":"#0F172A"}
